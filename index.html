@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theory Practice – ABRSM Grade 5 style</title>
+<style>
+:root{--ink:#1d2330;--mut:#667085;--bg:#f5f3ee;--card:#fff;--acc:#2a4d8f;--ok:#1d7a46;--bad:#b3261e;--line:#ddd8cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--acc);color:#fff;padding:18px 24px}
+header h1{margin:0;font-size:1.45rem}
+header p{margin:4px 0 0;opacity:.85;font-family:system-ui,sans-serif;font-size:.9rem}
+main{max-width:900px;margin:0 auto;padding:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;font-family:system-ui,sans-serif;font-size:.92rem}
+.panel .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:6px 0}
+.panel label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+button{font:inherit;font-family:system-ui,sans-serif;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:7px 14px;border-radius:7px;cursor:pointer}
+button.sec{background:#fff;color:var(--acc)}
+button:hover{filter:brightness(1.1)}
+select{font:inherit;padding:3px 6px}
+#score{font-weight:700;margin-left:auto;font-size:1.05rem}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.q h2{margin:0 0 4px;font-size:1.05rem;display:flex;justify-content:space-between;gap:10px}
+.q h2 .m{font-family:system-ui,sans-serif;color:var(--mut);font-weight:400;font-size:.9rem}
+.q .instr{margin:0 0 10px;color:#333}
+.sub{border-top:1px dashed var(--line);padding:10px 0}
+.sub:first-of-type{border-top:0}
+.opts{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:6px}
+.opt{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-family:system-ui,sans-serif}
+.opt.blk{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:6px 10px}
+.opt.right{border-color:var(--ok);background:#e8f6ee}
+.opt.wrong{border-color:var(--bad);background:#fdeceb}
+.opt.answer{outline:2px solid var(--ok)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-weight:700;font-size:1.25rem;font-family:Georgia,serif}
+.frac i{font-style:normal;padding:1px 4px}
+.frac i:first-child{border-bottom:2px solid var(--ink)}
+.sent{font-size:1.05rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+input.num{width:64px;font-size:1.05rem;padding:3px 6px;border:1px solid #999;border-radius:6px;text-align:center}
+input.num.right{border-color:var(--ok);background:#e8f6ee}
+input.num.wrong{border-color:var(--bad);background:#fdeceb}
+svg{display:block;max-width:100%;height:auto}
+.fb{font-family:system-ui,sans-serif;font-size:.88rem;margin-top:8px;padding:8px 10px;background:#f1f4fb;border-left:4px solid var(--acc);border-radius:4px;display:none}
+.fb.show{display:block}
+.tc{display:inline-flex;gap:6px;margin-left:8px}
+.lbl{font-weight:700;margin-right:4px}
+footer{text-align:center;color:var(--mut);font-family:system-ui,sans-serif;font-size:.8rem;padding:10px 0 30px}
+@media print{header,.panel,footer,.fb{display:none!important}.q{break-inside:avoid;border:0;padding:6px 0}body{background:#fff}}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:10px}#tabs button{flex:none}#other{max-width:900px;margin:0 auto;padding:18px;font-family:system-ui,sans-serif}main[hidden]{display:none}@media print{#tabs{display:none}}
+#sub{display:flex;gap:6px;overflow-x:auto;padding:0 10px 10px}#sub button{flex:none}#sub[hidden]{display:none}@media print{#sub{display:none}}
+.help{margin:10px 0;padding:10px;background:#fff;border:1px solid #ddd8cc;border-radius:8px;font-size:14px}.help summary{font-weight:700}.help table{border-collapse:collapse;width:100%}.help td{border:1px solid #ddd8cc;padding:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Grade 5 Theory Practice</h1>
+  <p>Randomly generated exercises modelled on ABRSM Grade 5 · Section 1 (Rhythm). Every click on “New paper” gives a fresh set.</p>
+</header>
+<nav id="tabs"></nav>
+<div id="other" hidden><div class="panel"><select id="mode"><option value="learn">Practice: instant feedback</option><option value="test">Test: mark at end</option><option value="tf">True or false</option></select> <button id="redo" class="sec">Retry mistakes</button> <button id="onew">New questions</button> <button id="ochk" class="sec">Check answers</button> <b id="oscore"></b><p id="tip"></p></div><div id="op"></div></div>
+<iframe id="terms" hidden title="Terms practice" style="width:100%;height:85vh;border:0" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;ABRSM Grade 5 Music Terms&lt;/title&gt;
+&lt;style&gt;
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d22;--mute:#6b6b76;--acc:#7a1f3d;--ok:#2e7d4f;--bad:#b3261e;--line:#e2ded4}
+@media(prefers-color-scheme:dark){:root{--bg:#16161a;--card:#202026;--ink:#f1efe9;--mute:#9a9aa6;--acc:#e6a0b8;--ok:#6fcf97;--bad:#ff8a80;--line:#33333c}}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,&#x27;Times New Roman&#x27;,serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 16px 6px;max-width:760px;margin:auto}h1{margin:0;font-size:1.4rem}.sub{color:var(--mute);font-size:.9rem;font-family:system-ui,sans-serif}
+nav{display:flex;gap:6px;max-width:760px;margin:10px auto;padding:0 16px;flex-wrap:wrap;font-family:system-ui,sans-serif}
+nav button,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;font-size:.95rem}
+nav button.on,.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:760px;margin:auto;padding:8px 16px 60px;font-family:system-ui,sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+select,input[type=text],input[type=search]{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1rem}
+input[type=text],input[type=search]{flex:1;min-width:160px}
+.big{font-family:Georgia,serif;font-size:2rem;text-align:center;margin:20px 0}.mean{font-size:1.3rem;text-align:center;color:var(--acc)}
+.tag{font-size:.7rem;border:1px solid var(--line);border-radius:20px;padding:2px 8px;color:var(--mute);margin-left:6px;vertical-align:middle}
+.opts{display:grid;gap:8px;margin-top:14px}.opt{text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:1rem}
+.opt:hover{border-color:var(--acc)}.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+table{width:100%;border-collapse:collapse}td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-family:Georgia,serif;font-weight:bold;width:45%}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.bar&gt;div{height:100%;background:var(--ok);width:0}
+.mute{color:var(--mute);font-size:.9rem}.center{text-align:center}.fb{margin-top:12px;min-height:1.4em;text-align:center}
+.flip{cursor:pointer;min-height:190px;display:flex;flex-direction:column;justify-content:center;user-select:none}
+.known{color:var(--ok)}
+&lt;/style&gt;&lt;style&gt;:root{--bg:#f5f3ee!important;--card:#fff!important;--ink:#1d2330!important;--mute:#667085!important;--acc:#2a4d8f!important;--ok:#1d7a46!important;--bad:#b3261e!important;--line:#ddd8cc!important}body,h1,main{font-family:system-ui,sans-serif!important}header{display:none}.card{border-radius:10px!important}nav button,.btn{border-color:#2a4d8f!important;border-radius:7px!important}nav button:not(.on),.btn:not(.pri){color:#2a4d8f!important}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;header&gt;&lt;h1&gt;ABRSM Grade 5 · Musical Terms&lt;/h1&gt;&lt;div class=&quot;sub&quot; id=&quot;stats&quot;&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;nav id=&quot;nav&quot;&gt;&lt;/nav&gt;
+&lt;main&gt;
+&lt;div class=&quot;row&quot; id=&quot;filters&quot;&gt;
+ &lt;select id=&quot;lang&quot;&gt;&lt;option value=&quot;&quot;&gt;All languages&lt;/option&gt;&lt;option value=&quot;I&quot;&gt;Italian&lt;/option&gt;&lt;option value=&quot;F&quot;&gt;French&lt;/option&gt;&lt;option value=&quot;G&quot;&gt;German&lt;/option&gt;&lt;/select&gt;
+ &lt;select id=&quot;scope&quot;&gt;&lt;option value=&quot;all&quot;&gt;All terms&lt;/option&gt;&lt;option value=&quot;unknown&quot;&gt;Not yet mastered&lt;/option&gt;&lt;option value=&quot;known&quot;&gt;Mastered&lt;/option&gt;&lt;/select&gt;
+ &lt;button class=&quot;btn&quot; id=&quot;reset&quot;&gt;Reset progress&lt;/button&gt;
+&lt;/div&gt;
+&lt;div id=&quot;view&quot;&gt;&lt;/div&gt;
+&lt;/main&gt;
+&lt;script&gt;
+const RAW=`A tempo|In time|I
+Accelerando (Accel)|Gradually getting faster|I
+Ad libitum (Ad lib.)|At choice|I
+Adagio|Slow|I
+Affettuoso|Tenderly|I
+Agitato|Agitated|I
+Al, alla|In the style of|I
+Alla breve|With a minim beat|I
+Allargando|Broadening|I
+Allegretto|Fairly quick|I
+Allegro|Fast|I
+Allegro assai|Very fast|I
+Allegro moderato|Moderately fast|I
+Amabile|Amiable, pleasant|I
+Andante|At a walking pace|I
+Andantino|Slightly faster than andante|I
+Animato|Animated, lively|I
+Animé|Animated, lively|F
+Appassionato|With passion|I
+Assai|Very|I
+Attacca|Go immediately to next section|I
+Ben|Well|I
+Brio|Vigour|I
+Cantabile|In a singing style|I
+Cantando|Singing|I
+Come|As, similar to|I
+Comodo|At a comfortable speed|I
+Con, col|With|I
+Crescendo (Cresc.)|Gradually getting louder|I
+Da capo (D.C.)|Repeat from beginning|I
+Dal segno (D.S.)|Repeat from the &quot;S&quot; sign|I
+Deciso|With determination|I
+Decrescendo (Decresc.)|Gradually getting quieter|I
+Diminuendo (Dim.)|Gradually getting quieter|I
+Dolce|Sweet, soft|I
+Dolore|Grief, sorrow|I
+Doloroso|Sorrowful|I
+Douce|Sweet|F
+E, ed|And|I
+Energico|Energetic|I
+Espressivo (espress.)|Expressive|I
+Fine|The end|I
+Forte (f)|Loud|I
+Fortepiano (fp)|Loud, then immediately soft|I
+Fortissimo (ff)|Very loud|I
+Forza|Force|I
+Giocoso|Playful, merry|I
+Grave|Very slow, solemn|I
+Grazioso|Graceful|I
+Langsam|Slow|G
+Largamente|Broadly|I
+Larghetto|Rather slow|I
+Largo|Slow and stately|I
+Lebhaft|Lively|G
+Legato|Smoothly|I
+Leggiero|Light, nimble|I
+Lent|Slow|F
+Lento|Slow|I
+Ma|But|I
+Maestoso|Majestic|I
+Marcato (marc.)|Emphatic, accented|I
+Marcia|March|I
+Mässig|At a moderate speed|G
+Meno|Less|I
+Mesto|Sad|I
+Mezzo|Half|I
+Mezzo forte (mf)|Moderately loud|I
+Mezzo piano (mp)|Moderately quiet|I
+Misterioso|Mysteriously|I
+Moderato|Moderate speed|I
+Modéré|At a moderate speed|F
+Molto|Very much|I
+Morendo|Dying away|I
+Mosso|Movement|I
+Moto|Movement|I
+Niente|Nothing (silence)|I
+Non|Not|I
+Perdendosi|Dying away|I
+Pesante|Heavy|I
+Pianissimo (pp)|Very quiet|I
+Piano (p)|Quiet|I
+Più|More|I
+Poco|A little|I
+Poco a poco|Little by little|I
+Prestissimo|As fast as possible|I
+Presto|Fast (faster than allegro)|I
+Prima, primo|First|I
+Quasi|As if, resembling|I
+Rallentando (Rall.)|Gradually getting slower|I
+Retenu|Held back|F
+Rinforzando (rf, rfz, rinf.)|Reinforcing|I
+Risoluto|Bold, strong|I
+Ritardando (rit., ritard.)|Gradually getting slower|I
+Ritenuto (rit., riten.)|Held back|I
+Ritmico|Rhythmically|I
+Rubato|With some freedom of time|I
+Ruhig|Peaceful|G
+Scherzando|Playfully, joking|I
+Schnell|Fast|G
+Semplice|Simple, plain|I
+Sempre|Always|I
+Senza|Without|I
+Sforzando (sf)|Forced, accented|I
+Sforzato (sfz)|Forced, accented|I
+Simile (sim.)|In the same way|I
+Smorzando (smorz.)|Dying away in tone and speed|I
+Sonoro|Resonant, with a rich tone|I
+Sostenuto|Sustained|I
+Sotto voce|In an undertone|I
+Spirito|Spirit|I
+Staccato (stacc.)|Detached|I
+Stringendo|Gradually getting faster|I
+Subito (sub.)|Suddenly|I
+Tempo|Speed, time|I
+Tenuto|Held|I
+Tranquillo|Calm|I
+Traurig|Sad|G
+Tristamente, Triste|Sorrowful|I
+Troppo|Too much|I
+Vite|Quick|F
+Vivace, vivo|Lively, quick|I`;
+const LN={I:&#x27;Italian&#x27;,F:&#x27;French&#x27;,G:&#x27;German&#x27;};
+const T=RAW.split(&#x27;\n&#x27;).map((l,i)=&gt;{const [t,m,g]=l.split(&#x27;|&#x27;);return{id:i,term:t,mean:m,lang:g}});
+const norm=s=&gt;s.toLowerCase().normalize(&#x27;NFD&#x27;).replace(/[\u0300-\u036f]/g,&#x27;&#x27;).replace(/[^a-z ]/g,&#x27;&#x27;).replace(/\s+/g,&#x27; &#x27;).trim();
+function accepted(t){const set=new Set();const m=t.term.match(/^(.*?)\s*\((.*)\)\s*$/);const main=m?m[1]:t.term;
+ main.split(&#x27;,&#x27;).forEach(x=&gt;set.add(norm(x)));if(m)m[2].split(&#x27;,&#x27;).forEach(x=&gt;set.add(norm(x)));set.delete(&#x27;&#x27;);return set}
+let prog=JSON.parse(localStorage.getItem(&#x27;abrsm5&#x27;)||&#x27;{}&#x27;);
+const save=()=&gt;{localStorage.setItem(&#x27;abrsm5&#x27;,JSON.stringify(prog));stats()};
+const score=id=&gt;prog[id]||0;const mastered=id=&gt;score(id)&gt;=2;
+function mark(id,ok){prog[id]=ok?Math.min(3,score(id)+1):0;save()}
+function stats(){const k=T.filter(t=&gt;mastered(t.id)).length;document.getElementById(&#x27;stats&#x27;).textContent=`${T.length} terms · ${k} mastered (answer right twice in a row)`}
+function pool(){const l=$(&#x27;lang&#x27;).value,s=$(&#x27;scope&#x27;).value;return T.filter(t=&gt;(!l||t.lang===l)&amp;&amp;(s===&#x27;all&#x27;||(s===&#x27;known&#x27;)===mastered(t.id)))}
+const $=id=&gt;document.getElementById(id);
+const shuffle=a=&gt;{a=a.slice();for(let i=a.length-1;i&gt;0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=&gt;s.replace(/[&amp;&lt;&gt;&quot;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;}[c]));
+const modes={browse:&#x27;Browse&#x27;,cards:&#x27;Flashcards&#x27;,quiz:&#x27;Quiz&#x27;,type:&#x27;Type it&#x27;,exam:&#x27;Mock test&#x27;};
+let mode=&#x27;browse&#x27;;
+$(&#x27;nav&#x27;).innerHTML=Object.entries(modes).map(([k,v])=&gt;`&lt;button data-m=&quot;${k}&quot;&gt;${v}&lt;/button&gt;`).join(&#x27;&#x27;);
+$(&#x27;nav&#x27;).onclick=e=&gt;{if(e.target.dataset.m){mode=e.target.dataset.m;render()}};
+[&#x27;lang&#x27;,&#x27;scope&#x27;].forEach(i=&gt;$(i).onchange=render);
+$(&#x27;reset&#x27;).onclick=()=&gt;{if(confirm(&#x27;Reset all progress?&#x27;)){prog={};save();render()}};
+function render(){document.querySelectorAll(&#x27;nav button&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;on&#x27;,b.dataset.m===mode));stats();
+ ({browse,cards,quiz,type,exam}[mode])()}
+
+function browse(){$(&#x27;view&#x27;).innerHTML=`&lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;search&quot; id=&quot;q&quot; placeholder=&quot;Search term or meaning…&quot;&gt;&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;table id=&quot;tb&quot;&gt;&lt;/table&gt;&lt;/div&gt;`;
+ const draw=()=&gt;{const q=norm($(&#x27;q&#x27;).value);$(&#x27;tb&#x27;).innerHTML=pool().filter(t=&gt;!q||norm(t.term).includes(q)||norm(t.mean).includes(q))
+ .map(t=&gt;`&lt;tr&gt;&lt;td&gt;${esc(t.term)}&lt;span class=&quot;tag&quot;&gt;${LN[t.lang]}&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;${mastered(t.id)?&#x27;known&#x27;:&#x27;&#x27;}&quot;&gt;${esc(t.mean)}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)||&#x27;&lt;tr&gt;&lt;td&gt;No matches&lt;/td&gt;&lt;/tr&gt;&#x27;};
+ $(&#x27;q&#x27;).oninput=draw;draw()}
+
+function cards(){let deck=shuffle(pool()),i=0,rev=false,dir=0;
+ if(!deck.length){$(&#x27;view&#x27;).innerHTML=&#x27;&lt;div class=&quot;card center&quot;&gt;No terms match these filters.&lt;/div&gt;&#x27;;return}
+ const draw=()=&gt;{const t=deck[i];const front=dir?t.mean:t.term,back=dir?t.term:t.mean;
+ $(&#x27;view&#x27;).innerHTML=`&lt;div class=&quot;row&quot;&gt;&lt;button class=&quot;btn&quot; id=&quot;dir&quot;&gt;${dir?&#x27;Meaning → term&#x27;:&#x27;Term → meaning&#x27;}&lt;/button&gt;&lt;span class=&quot;mute&quot;&gt;${i+1} / ${deck.length}&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;card flip center&quot; id=&quot;fc&quot;&gt;&lt;div class=&quot;big&quot;&gt;${esc(front)}&lt;/div&gt;${rev?`&lt;div class=&quot;mean&quot;&gt;${esc(back)}&lt;/div&gt;`:&#x27;&lt;div class=&quot;mute&quot;&gt;Tap to reveal&lt;/div&gt;&#x27;}&lt;/div&gt;
+ &lt;div class=&quot;row&quot; style=&quot;justify-content:center&quot;&gt;${rev?&#x27;&lt;button class=&quot;btn&quot; id=&quot;no&quot;&gt;✗ Again&lt;/button&gt;&lt;button class=&quot;btn pri&quot; id=&quot;yes&quot;&gt;✓ Got it&lt;/button&gt;&#x27;:&#x27;&lt;button class=&quot;btn&quot; id=&quot;prev&quot;&gt;Prev&lt;/button&gt;&lt;button class=&quot;btn&quot; id=&quot;next&quot;&gt;Skip&lt;/button&gt;&#x27;}&lt;/div&gt;`;
+ $(&#x27;fc&#x27;).onclick=()=&gt;{rev=true;draw()};$(&#x27;dir&#x27;).onclick=()=&gt;{dir^=1;rev=false;draw()};
+ const adv=ok=&gt;{mark(t.id,ok);i=(i+1)%deck.length;rev=false;draw()};
+ if(rev){$(&#x27;yes&#x27;).onclick=()=&gt;adv(true);$(&#x27;no&#x27;).onclick=()=&gt;adv(false)}else{$(&#x27;next&#x27;).onclick=()=&gt;{i=(i+1)%deck.length;draw()};$(&#x27;prev&#x27;).onclick=()=&gt;{i=(i-1+deck.length)%deck.length;draw()}}};draw()}
+
+function makeQ(t,dir,all){ // dir 0: term-&gt;meaning, 1: meaning-&gt;term
+ const key=dir?&#x27;term&#x27;:&#x27;mean&#x27;;const same=new Set(T.filter(x=&gt;x.mean===t.mean).map(x=&gt;x.id));
+ let cands=all.filter(x=&gt;!same.has(x.id)&amp;&amp;x.lang===t.lang);
+ if(cands.length&lt;8)cands=all.filter(x=&gt;!same.has(x.id));
+ const seen=new Set([t[key]]),opts=[t];
+ for(const c of shuffle(cands)){if(opts.length&gt;=4)break;if(!seen.has(c[key])){seen.add(c[key]);opts.push(c)}}
+ return{t,dir,opts:shuffle(opts)}}
+function mcq(q,onAnswer,host){const t=q.t;
+ host.innerHTML=`&lt;div class=&quot;big&quot;&gt;${esc(q.dir?t.mean:t.term)}&lt;/div&gt;&lt;div class=&quot;mute center&quot;&gt;${q.dir?&#x27;Which term means this?&#x27;:&#x27;What does this mean?&#x27;}&lt;/div&gt;&lt;div class=&quot;opts&quot;&gt;${q.opts.map((o,k)=&gt;`&lt;button class=&quot;opt&quot; data-k=&quot;${k}&quot;&gt;${esc(q.dir?o.term:o.mean)}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;
+ let done=false;host.querySelectorAll(&#x27;.opt&#x27;).forEach(b=&gt;b.onclick=()=&gt;{if(done)return;done=true;const o=q.opts[b.dataset.k];const ok=o.id===t.id;
+ host.querySelectorAll(&#x27;.opt&#x27;).forEach((x,k)=&gt;{if(q.opts[k].id===t.id)x.classList.add(&#x27;ok&#x27;)});if(!ok)b.classList.add(&#x27;bad&#x27;);onAnswer(ok)})}
+
+function quiz(){const p=pool();if(p.length&lt;4){$(&#x27;view&#x27;).innerHTML=&#x27;&lt;div class=&quot;card center&quot;&gt;Need at least 4 terms in the filter.&lt;/div&gt;&#x27;;return}
+ let order=shuffle(p).sort((a,b)=&gt;score(a.id)-score(b.id)||Math.random()-.5),i=0,right=0;
+ const draw=()=&gt;{if(i&gt;=order.length){$(&#x27;view&#x27;).innerHTML=`&lt;div class=&quot;card center&quot;&gt;&lt;div class=&quot;big&quot;&gt;${right} / ${order.length}&lt;/div&gt;&lt;button class=&quot;btn pri&quot; id=&quot;again&quot;&gt;Go again&lt;/button&gt;&lt;/div&gt;`;$(&#x27;again&#x27;).onclick=quiz;return}
+ $(&#x27;view&#x27;).innerHTML=`&lt;div class=&quot;bar&quot;&gt;&lt;div style=&quot;width:${i/order.length*100}%&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;card&quot; id=&quot;qc&quot;&gt;&lt;/div&gt;&lt;div class=&quot;center&quot;&gt;&lt;button class=&quot;btn pri&quot; id=&quot;nx&quot; style=&quot;display:none&quot;&gt;Next&lt;/button&gt;&lt;/div&gt;`;
+ mcq(makeQ(order[i],Math.random()&lt;.35?1:0,T),ok=&gt;{mark(order[i].id,ok);if(ok)right++;$(&#x27;nx&#x27;).style.display=&#x27;&#x27;;$(&#x27;nx&#x27;).focus()},$(&#x27;qc&#x27;));
+ $(&#x27;nx&#x27;).onclick=()=&gt;{i++;draw()}};draw()}
+
+function type(){const p=pool();if(!p.length){$(&#x27;view&#x27;).innerHTML=&#x27;&lt;div class=&quot;card center&quot;&gt;No terms match these filters.&lt;/div&gt;&#x27;;return}
+ let order=shuffle(p),i=0,right=0,checked=false;
+ const draw=()=&gt;{if(i&gt;=order.length){$(&#x27;view&#x27;).innerHTML=`&lt;div class=&quot;card center&quot;&gt;&lt;div class=&quot;big&quot;&gt;${right} / ${order.length}&lt;/div&gt;&lt;button class=&quot;btn pri&quot; id=&quot;again&quot;&gt;Go again&lt;/button&gt;&lt;/div&gt;`;$(&#x27;again&#x27;).onclick=type;return}
+ const t=order[i];checked=false;
+ $(&#x27;view&#x27;).innerHTML=`&lt;div class=&quot;bar&quot;&gt;&lt;div style=&quot;width:${i/order.length*100}%&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;mute center&quot;&gt;Type the ${LN[t.lang]} term for&lt;/div&gt;&lt;div class=&quot;big&quot;&gt;${esc(t.mean)}&lt;/div&gt;
+ &lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;ans&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;off&quot; spellcheck=&quot;false&quot; placeholder=&quot;Your answer&quot;&gt;&lt;button class=&quot;btn pri&quot; id=&quot;go&quot;&gt;Check&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;fb&quot; id=&quot;fb&quot;&gt;&lt;/div&gt;&lt;/div&gt;`;
+ $(&#x27;ans&#x27;).focus();
+ const go=()=&gt;{if(checked){i++;draw();return}checked=true;const a=norm($(&#x27;ans&#x27;).value);
+  // other terms sharing the same meaning and language are also accepted
+  const ok=T.filter(x=&gt;x.mean===t.mean&amp;&amp;x.lang===t.lang).some(x=&gt;accepted(x).has(a));
+  mark(t.id,ok);if(ok)right++;
+  $(&#x27;fb&#x27;).innerHTML=ok?`&lt;span style=&quot;color:var(--ok)&quot;&gt;✓ Correct&lt;/span&gt; — ${esc(t.term)}`:`&lt;span style=&quot;color:var(--bad)&quot;&gt;✗&lt;/span&gt; Answer: &lt;b&gt;${esc(t.term)}&lt;/b&gt;`;$(&#x27;go&#x27;).textContent=&#x27;Next&#x27;};
+ $(&#x27;go&#x27;).onclick=go;$(&#x27;ans&#x27;).onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;)go()}};draw()}
+
+function exam(){const p=shuffle(pool()).slice(0,10);if(p.length&lt;4){$(&#x27;view&#x27;).innerHTML=&#x27;&lt;div class=&quot;card center&quot;&gt;Need at least 4 terms in the filter.&lt;/div&gt;&#x27;;return}
+ let i=0,right=0;const wrong=[];
+ const draw=()=&gt;{if(i&gt;=p.length){$(&#x27;view&#x27;).innerHTML=`&lt;div class=&quot;card center&quot;&gt;&lt;div class=&quot;big&quot;&gt;${right} / ${p.length}&lt;/div&gt;${wrong.length?&#x27;&lt;div class=&quot;mute&quot;&gt;Review:&lt;/div&gt;&lt;table&gt;&#x27;+wrong.map(t=&gt;`&lt;tr&gt;&lt;td&gt;${esc(t.term)}&lt;/td&gt;&lt;td&gt;${esc(t.mean)}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)+&#x27;&lt;/table&gt;&#x27;:&#x27;&lt;div class=&quot;known&quot;&gt;Perfect!&lt;/div&gt;&#x27;}&lt;br&gt;&lt;button class=&quot;btn pri&quot; id=&quot;again&quot;&gt;New test&lt;/button&gt;&lt;/div&gt;`;$(&#x27;again&#x27;).onclick=exam;return}
+ $(&#x27;view&#x27;).innerHTML=`&lt;div class=&quot;mute&quot;&gt;Question ${i+1} of ${p.length}&lt;/div&gt;&lt;div class=&quot;bar&quot;&gt;&lt;div style=&quot;width:${i/p.length*100}%&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;card&quot; id=&quot;qc&quot;&gt;&lt;/div&gt;&lt;div class=&quot;center&quot;&gt;&lt;button class=&quot;btn pri&quot; id=&quot;nx&quot; style=&quot;display:none&quot;&gt;Next&lt;/button&gt;&lt;/div&gt;`;
+ mcq(makeQ(p[i],0,T),ok=&gt;{mark(p[i].id,ok);if(ok)right++;else wrong.push(p[i]);$(&#x27;nx&#x27;).style.display=&#x27;&#x27;},$(&#x27;qc&#x27;));
+ $(&#x27;nx&#x27;).onclick=()=&gt;{i++;draw()}};draw()}
+render();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js"></script>
+<main>
+  <div class="panel">
+    <div class="row"><strong>Exercise types</strong>
+      <label><input type="checkbox" data-t="q1" checked> 1 · Identify time signatures</label>
+      <label><input type="checkbox" data-t="q2" checked> 2 · Compound → simple time</label>
+      <label><input type="checkbox" data-t="q3" checked> 3 · Complete the sentences</label>
+      <label><input type="checkbox" data-t="q4" checked> 4 · Correct beaming</label>
+      <label><input type="checkbox" data-t="q5" checked> 5 · Rests: right or wrong</label>
+    </div>
+    <div class="row">
+      <label>Sets of each type
+        <select id="sets"><option>1</option><option>2</option><option>3</option><option>5</option></select></label>
+      <label><input type="checkbox" id="compound" checked> Include compound time</label>
+      <label><input type="checkbox" id="shuf" checked> Shuffle order</label>
+    </div>
+    <div class="row">
+      <button id="newp">New paper</button>
+      <button id="chk">Check answers</button>
+      <button id="rev" class="sec">Show answers</button>
+      <button id="prt" class="sec">Print worksheet</button>
+      <span id="score"></span>
+    </div>
+  </div>
+  <div id="paper"></div>
+</main>
+<footer>Internet is needed for the notation outside the Rhythm tab.</footer>
+
+<script>
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const wpick=items=>{const t=items.reduce((s,x)=>s+x[1],0);let r=Math.random()*t;for(const [v,w] of items){if((r-=w)<0)return v}return items[0][0]};
+
+/* ---------- note values (in semiquavers) ---------- */
+const NOTE_SET=new Set([1,2,3,4,6,8,12,16]);
+const BASE={1:1,2:2,3:2,4:4,6:4,8:8,12:8,16:16};
+const DOTTED={3:1,6:1,12:1};
+const FLAGS={1:2,2:1,3:1};
+
+function meterInfo(n,d){
+  const comp=[6,9,12].includes(n)&&[4,8,16].includes(d);
+  const u=16/d;
+  return {n,d,comp,u,B:comp?3*u:u,beats:comp?n/3:n,len:n*16/d};
+}
+
+/* ---------- rhythm generation ---------- */
+function beatPattern(info,busy){
+  if(!info.comp){
+    const p=info.B/4;
+    let list=[[[4],4],[[2,2],4],[[2,1,1],3],[[1,1,2],3],[[1,1,1,1],3],[[3,1],1.5],[[1,2,1],1],[[1,3],.5]];
+    if(busy)list=list.filter(x=>x[0].length>1);
+    return wpick(list).map(v=>v*p);
+  }
+  const u=info.u;
+  let list=[[[3],3],[[1,1,1],5],[[2,1],2],[[1,2],2]];
+  if(busy)list=list.filter(x=>x[0].length>1);
+  let pat=wpick(list).map(v=>v*u);
+  if(pat.length>1&&u%2===0&&Math.random()<.3){
+    const k=rnd(pat.length);const h=pat[k]/2;
+    pat=pat.slice(0,k).concat([h,h],pat.slice(k+1));
+  }
+  return pat;
+}
+function genBar(n,d,opt={}){
+  const info=meterInfo(n,d);
+  let items=[];
+  for(let b=0;b<info.beats;b++)beatPattern(info,opt.busy).forEach(v=>items.push({d:v,beat:b,rest:false}));
+  if(!opt.busy&&NOTE_SET.has(2*info.B)){
+    for(let i=0;i<items.length-1;i++){
+      if(items[i].d===info.B&&items[i+1].d===info.B&&items[i+1].beat===items[i].beat+1&&Math.random()<.25){
+        items[i]={d:2*info.B,beat:items[i].beat,rest:false};items.splice(i+1,1);
+      }
+    }
+  }
+  return {ts:[n,d],items,info};
+}
+function beamsOf(items,keyFn=it=>it.beat){
+  const g=[];let cur=[];
+  const flush=()=>{if(cur.length>1)g.push(cur);cur=[]};
+  items.forEach((it,i)=>{
+    const ok=!it.rest&&it.d<=3;
+    if(ok&&(cur.length===0||keyFn(items[cur[cur.length-1]])===keyFn(it)))cur.push(i);
+    else{flush();if(ok)cur.push(i)}
+  });
+  flush();return g;
+}
+
+/* ---------- SVG notation ---------- */
+const TSNAME=ts=>`<span class="frac"><i>${ts[0]}</i><i>${ts[1]}</i></span>`;
+function drawRest(cx,Y,d){
+  const b=BASE[d];let s='';
+  const st='stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  if(b===16)s+=`<rect x="${cx-7}" y="${Y}" width="14" height="5" fill="#111"/>`;
+  else if(b===8)s+=`<rect x="${cx-7}" y="${Y-5}" width="14" height="5" fill="#111"/>`;
+  else if(b===4)s+=`<path d="M${cx-3},${Y-16} L${cx+3},${Y-8} L${cx-3},${Y-1} L${cx+3},${Y+8} Q${cx-5},${Y+6} ${cx-2},${Y+14}" ${st}/>`;
+  else{
+    s+=`<path d="M${cx+4},${Y-15} L${cx-3},${Y+13}" ${st}/>`;
+    s+=`<circle cx="${cx-3}" cy="${Y-8}" r="2.7" fill="#111"/><path d="M${cx-3},${Y-8} Q${cx+1},${Y-4} ${cx+4},${Y-11}" ${st}/>`;
+    if(b===1)s+=`<circle cx="${cx-6}" cy="${Y+1}" r="2.7" fill="#111"/><path d="M${cx-6},${Y+1} Q${cx-2},${Y+5} ${cx+1},${Y-2}" ${st}/>`;
+  }
+  if(DOTTED[d])s+=`<circle cx="${cx+11}" cy="${Y-8}" r="1.9" fill="#111"/>`;
+  return s;
+}
+function itemW(it){return 20+10*Math.sqrt(it.d)+(DOTTED[it.d]?7:0)}
+function drawStaff(bars,opt={}){
+  const Y=64,SL=36;let x=6;const s=[];
+  bars.forEach((bar,bi)=>{
+    if(bar.ts){x+=4;
+      s.push(`<text x="${x+13}" y="${Y-3}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="26" fill="#111">${bar.ts[0]}</text>`);
+      s.push(`<text x="${x+13}" y="${Y+22}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="26" fill="#111">${bar.ts[1]}</text>`);
+      x+=34;}
+    x+=8;
+    const cxs=bar.items.map(it=>{const w=itemW(it);const c=x+w/2-3;x+=w;return c});
+    const beams=bar.beams||beamsOf(bar.items);
+    const inBeam=new Set(beams.flat());
+    bar.items.forEach((it,i)=>{
+      const cx=cxs[i];
+      if(it.rest){s.push(drawRest(cx,Y,it.d));return}
+      const b=BASE[it.d];
+      if(b===16)s.push(`<ellipse cx="${cx}" cy="${Y}" rx="7.5" ry="5" fill="#fff" stroke="#111" stroke-width="2"/>`);
+      else{
+        const open=b===8;
+        s.push(`<ellipse cx="${cx}" cy="${Y}" rx="6.2" ry="4.4" transform="rotate(-20 ${cx} ${Y})" fill="${open?'#fff':'#111'}" stroke="#111" stroke-width="1.6"/>`);
+        s.push(`<line x1="${cx+5.6}" y1="${Y-1.5}" x2="${cx+5.6}" y2="${Y-SL}" stroke="#111" stroke-width="1.5"/>`);
+        if(!inBeam.has(i)&&FLAGS[it.d]){
+          for(let f=0;f<FLAGS[it.d];f++)s.push(`<path d="M${cx+5.6},${Y-SL+f*7} c0,7 10,9 8,20" stroke="#111" stroke-width="2.2" fill="none"/>`);
+        }
+      }
+      if(DOTTED[it.d])s.push(`<circle cx="${cx+12}" cy="${Y-5.5}" r="1.9" fill="#111"/>`);
+    });
+    beams.forEach(g=>{
+      const x1=cxs[g[0]]+5.6,x2=cxs[g[g.length-1]]+5.6,y=Y-SL;
+      s.push(`<polygon points="${x1-.7},${y} ${x2+.7},${y} ${x2+.7},${y+4.5} ${x1-.7},${y+4.5}" fill="#111"/>`);
+      g.forEach((idx,k)=>{
+        const it=bar.items[idx];if(it.d!==1)return;
+        const nxt=k<g.length-1&&bar.items[g[k+1]].d===1;
+        const prv=k>0&&bar.items[g[k-1]].d===1;
+        const xi=cxs[idx]+5.6,y2=y+7;
+        if(nxt){const xn=cxs[g[k+1]]+5.6;s.push(`<polygon points="${xi-.7},${y2} ${xn+.7},${y2} ${xn+.7},${y2+4} ${xi-.7},${y2+4}" fill="#111"/>`)}
+        else if(!prv){
+          const dir=k===0?1:-1;const xe=xi+dir*8;
+          s.push(`<polygon points="${xi},${y2} ${xe},${y2} ${xe},${y2+4} ${xi},${y2+4}" fill="#111"/>`);
+        }
+      });
+    });
+    (bar.tuplets||[]).forEach(([a,b,label=3])=>{
+      const x1=cxs[a]-7,x2=cxs[b]+8,yy=Y-SL-14,xm=(x1+x2)/2;
+      s.push(`<path d="M${x1},${yy+7} V${yy} H${xm-8} M${xm+8},${yy} H${x2} V${yy+7}" stroke="#111" stroke-width="1.3" fill="none"/>`);
+      s.push(`<text x="${xm}" y="${yy+4.5}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#111">${label}</text>`);
+    });
+    bar.items.forEach((it,i)=>{
+      if(!it.lbl)return;
+      const span=it.lbl.span||1;let sum=0;for(let k=i;k<i+span;k++)sum+=cxs[k];
+      s.push(`<text x="${sum/span}" y="${Y+52}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="15" fill="#2a4d8f">${it.lbl.t}</text>`);
+    });
+    x+=6;
+    const last=bi===bars.length-1;
+    if(last&&opt.final!==false){
+      s.push(`<line x1="${x}" y1="${Y-18}" x2="${x}" y2="${Y+18}" stroke="#111" stroke-width="1.6"/>`);
+      s.push(`<line x1="${x+5}" y1="${Y-18}" x2="${x+5}" y2="${Y+18}" stroke="#111" stroke-width="4"/>`);
+      x+=8;
+    }else{
+      s.push(`<line x1="${x}" y1="${Y-18}" x2="${x}" y2="${Y+18}" stroke="#111" stroke-width="1.6"/>`);
+      x+=4;
+    }
+  });
+  const W=x+6,H=Y+62;
+  const staff=`<line x1="0" y1="${Y}" x2="${W}" y2="${Y}" stroke="#444" stroke-width="1.3"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${Math.round(W*(opt.scale||1))}" xmlns="http://www.w3.org/2000/svg">${staff}${s.join('')}</svg>`;
+}
+
+/* ---------- exercise data generators ---------- */
+const Q1_SIMPLE=['2/4','3/4','4/4','2/2','3/2'];
+const Q1_COMP=['6/8','9/8','12/8','6/4'];
+const DISTRACT=['2/4','3/4','4/4','5/4','2/2','3/2','4/2','6/8','9/8','12/8','3/8','6/4','9/4','7/8','5/8','9/16','12/16'];
+const lenOf=s=>{const [n,d]=s.split('/').map(Number);return n*16/d};
+
+function genQ1(compound){
+  const subs=[];
+  for(let k=0;k<3;k++){
+    const key=pick(compound?Q1_SIMPLE.concat(Q1_COMP):Q1_SIMPLE);
+    const [n,d]=key.split('/').map(Number);
+    const bar=genBar(n,d,{}),tuplets=[],B=bar.info.B;
+    if(k===0||bar.info.comp||Math.random()<.5){
+      const set=bar.info.comp?(B===6?[[2,2,2],[1,4,4]]:B===12?[[4,2,2],[2,4,4]]:[[1,2,2]]):(B===8?[[4,3,3],[2,5,5]]:B===4?[[2,3,3],[1,5,5]]:[[1,3,3]]);
+      const whole=[...Array(bar.info.beats).keys()].filter(b=>bar.items.filter(x=>x.beat===b).reduce((t,x)=>t+x.d,0)===B);
+      if(whole.length){const b=pick(whole),[v,count,label]=bar.info.comp&&Math.random()<.75?set[0]:pick(set),at=bar.items.findIndex(x=>x.beat===b),old=bar.items.filter(x=>x.beat===b).length;
+        bar.items.splice(at,old,...Array.from({length:count},()=>({d:v,beat:b,rest:false})));tuplets.push([at,at+count-1,label]);}
+    }
+    const ds=[];const pool=shuffle(DISTRACT).filter(s=>lenOf(s)!==lenOf(key)&&(compound||!['6/8','9/8','12/8','6/4','9/4','9/16','12/16'].includes(s)));
+    for(const s of pool){if(ds.length<2&&!ds.some(z=>lenOf(z)===lenOf(s)))ds.push(s)}
+    const opts=shuffle([key,...ds]);
+    subs.push({bar:{items:bar.items,tuplets},key,opts,
+      why:`The bar lasts ${lenOf(key)} semiquavers (${n*16/d/4} crotchets). With the beaming and note groups shown, that is ${key}${meterInfo(n,d).comp?' – compound time, '+meterInfo(n,d).beats+' dotted beats':''}.`});
+  }
+  return subs;
+}
+
+function genQ2(){
+  const key=pick(['6/8','9/8','12/8']);const [n,d]=key.split('/').map(Number);
+  const beats=n/3;const simple=`${beats}/4`;
+  let pats,tries=0;
+  do{pats=[];for(let b=0;b<beats;b++)pats.push(wpick([[[6],3],[[2,2,2],5],[[4,2],2],[[2,4],2]]))}while(pats.every(p=>p.length===1)&&++tries<50);
+  pats[0]=[2,2,2];if(Math.random()<.8)pats[1]=[3,3];pats=shuffle(pats);
+  const src=[],srcTup=[];pats.forEach((p,b)=>{const a=src.length,duo=p[0]===3;p.forEach(v=>src.push({d:duo?2:v,beat:b,rest:false}));if(duo)srcTup.push([a,a+1,2])});
+  const out=[],tup=[];
+  pats.forEach((p,b)=>{
+    if(p.length===1){out.push({d:4,beat:b,rest:false})}
+    else if(p[0]===3){out.push({d:2,beat:b,rest:false},{d:2,beat:b,rest:false})}
+    else{const a=out.length;p.forEach(v=>out.push({d:v,beat:b,rest:false}));tup.push([a,out.length-1])}
+  });
+  const wrongTs=shuffle(['2/4','3/4','4/4'].filter(t=>t!==simple))[0];
+  const options=shuffle([
+    {ts:simple,tuplets:tup,ok:true},
+    {ts:simple,tuplets:[],ok:false},
+    {ts:wrongTs,tuplets:tup,ok:false}
+  ]);
+  return {key,src:{ts:[n,d],items:src,tuplets:srcTup},out,options,
+    why:`In ${key} each dotted-crotchet beat becomes a crotchet beat, so the bar is written in ${simple}. A beat that was divided into three (quavers or a crotchet + quaver) now needs a triplet bracket; a whole dotted-crotchet beat simply becomes a crotchet.`};
+}
+
+const VALNAMES=[[32,'breve'],[16,'semibreve'],[12,'dotted minim'],[8,'minim'],[6,'dotted crotchet'],[4,'crotchet'],[3,'dotted quaver'],[2,'quaver'],[1,'semiquaver']];
+const COMP_POOL=['6/8','9/8','12/8','6/4','9/4','6/16','9/16','12/16'];
+const SIMP_POOL=['2/4','3/4','4/4','2/2','3/2'];
+const beatName={4:'crotchet',2:'minim',8:'quaver'};
+const cbeatName={8:'dotted-crotchet',4:'dotted-minim',16:'dotted-quaver'};
+function genQ3(compound){
+  const key=pick(compound?COMP_POOL.concat(SIMP_POOL.slice(0,2)):SIMP_POOL);
+  const [n,d]=key.split('/').map(Number);const info=meterInfo(n,d);
+  const a={ts:[n,d],ans:info.beats,name:info.comp?cbeatName[d]:beatName[d]};
+  let X,Y,tries=0;
+  do{X=pick(VALNAMES);Y=pick(VALNAMES)}while(!(X[0]>Y[0]&&X[0]%Y[0]===0&&X[0]/Y[0]<=16&&!/dotted/.test(Y[1])||tries++>200));
+  const b={X:X[1],Y:Y[1],ans:X[0]/Y[0]};
+  return {a,b,whyA:`${key} has ${info.beats} ${a.name} beats in a bar${info.comp?' (the top number ÷ 3)':''}.`,whyB:`A ${X[1]} = ${X[0]} semiquavers and a ${Y[1]} = ${Y[0]}, so ${X[0]} ÷ ${Y[0]} = ${b.ans}.`};
+}
+
+const Q4_METERS=['2/4','3/4','4/4','6/8','9/8','12/8'];
+function genQ4(compound){
+  const pool=compound?Q4_METERS:Q4_METERS.slice(0,3);
+  for(let t=0;t<300;t++){
+    const key=pick(pool);const [n,d]=key.split('/').map(Number);
+    const bar=genBar(n,d,{busy:true});
+    const correct=beamsOf(bar.items);
+    if(correct.length<2)continue;
+    const adj=correct.some((g,i)=>i>0&&bar.items[g[0]].beat-bar.items[correct[i-1][0]].beat===1);
+    if(!adj)continue;
+    const sig=g=>JSON.stringify(g);
+    const cands=[beamsOf(bar.items,it=>Math.floor(it.beat/2)),beamsOf(bar.items,it=>Math.floor((it.beat+1)/2)),
+      correct.flatMap(g=>{const o=[];for(let i=0;i+1<g.length;i+=2)o.push([g[i],g[i+1]]);return o}),
+      beamsOf(bar.items,()=>0),[]];
+    const wrong=[];
+    for(const c of cands){if(sig(c)!==sig(correct)&&!wrong.some(w=>sig(w)===sig(c))&&wrong.length<2)wrong.push(c)}
+    if(wrong.length<2)continue;
+    const options=shuffle([{beams:correct,ok:true},{beams:wrong[0],ok:false},{beams:wrong[1],ok:false}]);
+    const comp=meterInfo(n,d).comp;
+    return {key,items:bar.items,options,
+      why:`In ${key} the beat is ${comp?'a dotted crotchet':(d===2?'a minim':'a crotchet')}, so notes are beamed in groups that show each beat; beams should not run across a beat boundary or be broken up within a beat.`};
+  }
+  return null;
+}
+
+const REST_OK=[['R4'],['N2','R2'],['R2','N2'],['N1','N1','R2'],['R2','N1','N1'],['N2','R1','N1'],['N1','R1','N2'],['R1','N1','N2'],['N1','N1','N1','R1'],['R1','N1','N1','N1']];
+const REST_BAD=[['R2','R2'],['N1','R2','N1'],['R1','R1','N2'],['N2','R1','R1'],['N1','N1','R1','R1'],['R1','R1','N1','N1']];
+const REST_WHY={'R2,R2':'A whole beat of rest should be one crotchet rest, not two quaver rests.','N1,R2,N1':'A quaver rest must not start off the beat/half-beat and straddle the middle of the beat – use semiquaver rests to show the pulse.','R1,R1,N2':'Two semiquaver rests together should be written as one quaver rest.','N2,R1,R1':'Two semiquaver rests together should be written as one quaver rest.','N1,N1,R1,R1':'Two semiquaver rests together should be written as one quaver rest.','R1,R1,N1,N1':'Two semiquaver rests together should be written as one quaver rest.'};
+function genQ5(){
+  const key=pick(['3/4','4/4','3/2']);const [n,d]=key.split('/').map(Number);const info=meterInfo(n,d);
+  const p=info.B/4;
+  const slots=shuffle([...Array(info.beats).keys()]).slice(0,3).sort((a,b)=>a-b);
+  const nOk=1+rnd(2);
+  const flags=shuffle([true,true,false].slice(0,3).map((v,i)=>i<nOk?true:false));
+  while(flags.length<3)flags.push(false);
+  const okFlags=shuffle(flags.slice(0,3));
+  const items=[];const scen=[];let li=0;
+  for(let b=0;b<info.beats;b++){
+    const si=slots.indexOf(b);
+    let pat;
+    if(si<0)pat=pick([['N4'],['N2','N2'],['N1','N1','N2'],['N1','N1','N1','N1']]);
+    else pat=pick(okFlags[si]?REST_OK:REST_BAD);
+    const start=items.length;
+    pat.forEach(t=>items.push({d:parseInt(t.slice(1))*p,beat:b,rest:t[0]==='R'}));
+    if(si>=0){items[start].lbl={t:'('+['i','ii','iii'][si]+')',span:pat.length};scen.push({label:['i','ii','iii'][si],ok:okFlags[si],why:okFlags[si]?'This rest grouping shows the beat clearly – correct.':REST_WHY[pat.join(',')]||'Incorrect grouping of rests.'})}
+  }
+  return {key,items,scen};
+}
+
+/*==UI==*/
+const MODES={};
+function sub(el,max,score,reveal){return {el,max,score,reveal}}
+
+let uid=0;
+function radioGroup(opts,correctIdx,{block=false}={}){
+  const name='r'+(++uid);
+  const wrap=document.createElement('div');wrap.className='opts';
+  const labs=opts.map((h,i)=>{
+    const l=document.createElement('label');l.className='opt'+(block?' blk':'');
+    l.innerHTML=`<span style="display:inline-flex;gap:8px;align-items:center"><input type="radio" name="${name}" value="${i}">${h.label||''}</span>${h.body||''}`;
+    wrap.appendChild(l);return l});
+  const get=()=>{const c=wrap.querySelector('input:checked');return c?+c.value:-1};
+  return {el:wrap,
+    score(){const g=get();labs.forEach((l,i)=>{l.classList.remove('right','wrong','answer');if(i===g)l.classList.add(i===correctIdx?'right':'wrong')});return g===correctIdx?1:0},
+    reveal(){labs.forEach((l,i)=>{l.classList.remove('right','wrong','answer');if(i===correctIdx)l.classList.add('answer')});wrap.querySelectorAll('input')[correctIdx].checked=true}};
+}
+function numInput(ans){
+  const i=document.createElement('input');i.type='number';i.className='num';i.min=0;
+  return {el:i,
+    score(){i.classList.remove('right','wrong');const ok=i.value!==''&&+i.value===ans;i.classList.add(ok?'right':'wrong');return ok?1:0},
+    reveal(){i.classList.remove('right','wrong');i.value=ans;i.classList.add('right')}};
+}
+function tickCross(correct){
+  const name='t'+(++uid);
+  const w=document.createElement('span');w.className='tc';
+  w.innerHTML=`<label class="opt"><input type="radio" name="${name}" value="1">✓ correct</label><label class="opt"><input type="radio" name="${name}" value="0">✗ incorrect</label>`;
+  const labs=w.querySelectorAll('label');
+  const want=correct?0:1;
+  return {el:w,
+    score(){const c=w.querySelector('input:checked');labs.forEach(l=>l.classList.remove('right','wrong','answer'));
+      if(!c)return 0;const g=+c.value===1;labs[g?0:1].classList.add(g===correct?'right':'wrong');return g===correct?1:0},
+    reveal(){labs.forEach(l=>l.classList.remove('right','wrong','answer'));labs[want].classList.add('answer');labs[want].querySelector('input').checked=true}};
+}
+
+function card(num,title,marks,instr,parts,whys){
+  const q=document.createElement('section');q.className='q';
+  q.innerHTML=`<h2><span>${num} &nbsp;${title}</span><span class="m">(${marks})</span></h2><p class="instr">${instr}</p>`;
+  parts.forEach(p=>{const d=document.createElement('div');d.className='sub';p.mount(d);q.appendChild(d)});
+  const fb=document.createElement('div');fb.className='fb';q.appendChild(fb);
+  const subs=parts.flatMap(p=>p.subs);
+  return {el:q,max:subs.length,
+    check(){const s=subs.reduce((a,x)=>a+x.score(),0);fb.innerHTML='<strong>'+s+' / '+subs.length+'</strong><br>'+whys.join('<br>');fb.classList.add('show');return s},
+    reveal(){subs.forEach(x=>x.reveal());fb.innerHTML=whys.join('<br>');fb.classList.add('show')}};
+}
+
+function buildQ1(num,compound){
+  const data=genQ1(compound);
+  const parts=data.map((s,k)=>{
+    const rg=radioGroup(s.opts.map(o=>({label:TSNAME(o.split('/').map(Number))})),s.opts.indexOf(s.key));
+    return {subs:[rg],mount(d){d.innerHTML=`<div><span class="lbl">(${'abc'[k]})</span></div>`+drawStaff([{items:s.bar.items}],{scale:.95});d.appendChild(rg.el)}};
+  });
+  return card(num,'Time signatures',3,'Circle the correct time signature for each of these bars.',parts,data.map((s,k)=>`(${'abc'[k]}) ${s.why}`));
+}
+function buildQ2(num){
+  const q=genQ2();
+  const rg=radioGroup(q.options.map(o=>({body:drawStaff([{ts:o.ts.split('/').map(Number),items:q.out,tuplets:o.tuplets}],{scale:.9})})),q.options.findIndex(o=>o.ok),{block:true});
+  const part={subs:[rg],mount(d){d.innerHTML=`<p style="margin:0 0 4px">Here is a bar in compound time:</p>`+drawStaff([{ts:q.src.ts,items:q.src.items,tuplets:q.src.tuplets}],{scale:.95})+`<p style="margin:10px 0 0">Which of the following shows the bar above correctly rewritten in simple time? Tick one box.</p>`;d.appendChild(rg.el)}};
+  return card(num,'Compound → simple time',1,'Choose the correct rewriting.',[part],[q.why]);
+}
+function buildQ3(num,compound){
+  const q=genQ3(compound);
+  const na=numInput(q.a.ans),nb=numInput(q.b.ans);
+  const part={subs:[na,nb],mount(d){
+    const a=document.createElement('div');a.className='sent';a.innerHTML=`<span class="lbl">(a)</span> In ${TSNAME(q.a.ts)} there are`;a.appendChild(na.el);a.insertAdjacentHTML('beforeend',`${q.a.name} beats in a bar.`);
+    const b=document.createElement('div');b.className='sent';b.style.marginTop='12px';b.innerHTML=`<span class="lbl">(b)</span> A ${q.b.X} is equal to`;b.appendChild(nb.el);b.insertAdjacentHTML('beforeend',`${q.b.Y}(s).`);
+    d.appendChild(a);d.appendChild(b)}};
+  return card(num,'Complete the sentences',2,'Complete the two sentences by adding a number to each.',[part],['(a) '+q.whyA,'(b) '+q.whyB]);
+}
+function buildQ4(num,compound){
+  const q=genQ4(compound);if(!q)return null;
+  const rg=radioGroup(q.options.map(o=>({body:drawStaff([{ts:q.key.split('/').map(Number),items:q.items,beams:o.beams}],{scale:.9})})),q.options.findIndex(o=>o.ok),{block:true});
+  const part={subs:[rg],mount(d){d.appendChild(rg.el)}};
+  return card(num,'Grouping',1,'Tick one box to show which bar is grouped correctly.',[part],[q.why]);
+}
+function buildQ5(num){
+  const q=genQ5();
+  const tcs=q.scen.map(s=>tickCross(s.ok));
+  const part={subs:tcs,mount(d){
+    d.innerHTML=drawStaff([{ts:q.key.split('/').map(Number),items:q.items}],{scale:.95});
+    q.scen.forEach((s,i)=>{const r=document.createElement('div');r.style.margin='6px 0';r.innerHTML=`<span class="lbl">(${s.label})</span>`;r.appendChild(tcs[i].el);d.appendChild(r)})}};
+  return card(num,'Rests',3,'Tick (✓) or cross (✗) each box to show whether the rests in each marked beat are correct or incorrect.',[part],q.scen.map(s=>`(${s.label}) ${s.ok?'✓':'✗'} ${s.why}`));
+}
+
+let paper=[];
+function build(){
+  const types=[...document.querySelectorAll('[data-t]')].filter(c=>c.checked).map(c=>c.dataset.t);
+  const sets=+document.getElementById('sets').value;
+  const compound=document.getElementById('compound').checked;
+  const shuf=document.getElementById('shuf').checked;
+  let order=[];
+  types.forEach(t=>{for(let i=0;i<sets;i++)order.push(t)});
+  if(shuf)order=shuffle(order);else order.sort();
+  const root=document.getElementById('paper');root.innerHTML='';paper=[];
+  const B={q1:buildQ1,q2:(n,c)=>buildQ2(n),q3:buildQ3,q4:buildQ4,q5:(n,c)=>buildQ5(n)};
+  order.forEach((t,i)=>{
+    const c=B[t](`1.${i+1}`,compound);
+    if(c){paper.push(c);root.appendChild(c.el)}
+  });
+  if(!paper.length)root.innerHTML='<div class="panel">Select at least one exercise type.</div>';
+  document.getElementById('score').textContent='';
+}
+document.getElementById('newp').onclick=build;
+document.getElementById('chk').onclick=()=>{
+  let got=0,max=0;paper.forEach(c=>{got+=c.check();max+=c.max});
+  document.getElementById('score').textContent=`Score: ${got} / ${max}`;
+};
+document.getElementById('rev').onclick=()=>paper.forEach(c=>c.reveal());
+document.getElementById('prt').onclick=()=>window.print();
+build();
+</script>
+<script>
+(()=>{
+const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const L='CDEFGAB',ST=[0,2,4,5,7,9,11],AC={'-2':'bb','-1':'b',0:'',1:'#',2:'##'},CL=['treble','bass','alto','tenor'],LOW={treble:30,bass:18,alto:24,tenor:22};
+const name=(d,a)=>L[d%7]+({'-2':' double flat','-1':' flat',0:'',1:' sharp',2:' double sharp'})[a];
+const semi=(d,a)=>12*Math.floor(d/7)+ST[d%7]+a;
+const vk=(d,a)=>L[d%7].toLowerCase()+AC[a]+'/'+Math.floor(d/7);
+const MAJ=['Gb','Db','Ab','Eb','Bb','F','C','G','D','A','E','B','F#'],MIN=['Eb','Bb','F','C','G','D','A','E','B','F#','C#','G#','D#'];
+const kn=(i,m)=>(m?MIN:MAJ)[i]+(m?' minor':' major');
+const keyAcc=(i,letter)=>{const n=i-6;return n>0&&'FCGDAEB'.indexOf(letter)<n?1:n<0&&'BEADGCF'.indexOf(letter)<-n?-1:0};
+/* groups: each group is one note or chord, as [step, accidental, shown] */
+function staff(clef,groups,key){
+  const el=document.createElement('div'),F=Vex.Flow,r=new F.Renderer(el,F.Renderer.Backends.SVG);
+  r.resize(310,150);const c=r.getContext(),s=new F.Stave(5,25,295).addClef(clef);
+  if(key)s.addKeySignature(key);s.setContext(c).draw();
+  if(groups.length){
+    const notes=groups.map(g=>{const n=new F.StaveNote({clef,keys:g.map(p=>vk(p[0],p[1])),duration:'w'});g.forEach((p,i)=>{if(p[2])n.addModifier(new F.Accidental(AC[p[1]]||'n'),i)});return n});
+    const v=new F.Voice({num_beats:4*notes.length,beat_value:4}).setStrict(false).addTickables(notes);
+    new F.Formatter().joinVoices([v]).format([v],150);v.draw(c,s);
+  }
+  return el;
+}
+const Q=(text,right,wrong,why,art)=>({text,right,why,art,opts:mix([right,...mix([...new Set(wrong)].filter(x=>x!==right)).slice(0,3)])});
+function pitch(){
+  const clef=pick(CL),d=LOW[clef]+R(11)-1,a=pick([-2,-1,0,1,2]);
+  const a2=a?0:pick([-1,1]),d2=d+pick([-2,-1,1,2]);
+  return Q('Name this note.',name(d,a),[name(d,a2),name(d2,a),name(d2,a2)],`${clef} clef: count up or down from a line you know.`,staff(clef,[[[d,a,a!==0]]]));
+}
+function keys(){
+  const i=R(13),m=R(2),clef=pick(CL),sig=MAJ[i],n=Math.abs(i-6);
+  return Q(`Which ${m?'minor':'major'} key has this key signature?`,kn(i,m),[kn(i,1-m),...[i-2,i-1,i+1,i+2].filter(x=>x>=0&&x<13).map(x=>kn(x,m))],`${n} ${i>6?'sharp(s)':i<6?'flat(s)':'sharps or flats'}. ${kn(i,0)} and ${kn(i,1)} share it.`,staff(clef,[],sig));
+}
+const QUAL=(num,diff)=>[1,4,5].includes((num-1)%7+1)?{'-1':'diminished',0:'perfect',1:'augmented'}[diff]:{'-2':'diminished','-1':'minor',0:'major',1:'augmented'}[diff];
+const ord=n=>n+(n===2?'nd':n===3?'rd':'th');
+function interval(){
+  for(;;){
+    const clef=pick(CL),d=LOW[clef]-2+R(5),a=pick([-1,0,0,1]),num=2+R(12),e=d+num-1,b=pick([-1,0,0,1]);
+    const sn=(num-1)%7,oct=Math.floor((num-1)/7),q=QUAL(num,semi(e,b)-semi(d,a)-ST[sn]-12*oct);
+    if(!q||e>LOW[clef]+13)continue;
+    const full=`${q} ${ord(num)}`,simple=`${q} ${sn?ord(sn+1):'octave'}`,right=oct&&sn&&R(2)?'compound '+simple:full;
+    return Q('Name this interval.',right,['major','minor','perfect','diminished','augmented'].filter(x=>x!==q&&([1,4,5].includes(sn+1)?!['major','minor'].includes(x):x!=='perfect')).map(x=>right.replace(q,x)).concat(`${q} ${ord(num+1)}`),`${name(d,a)} up to ${name(e,b)}: count letter names (both ends) = ${ord(num)}, then check semitones against the lower note’s major scale.`+(oct?` Compound: ${ord(num)} − 7 = ${ord(num-7)}.`:''),staff(clef,[[[d,a,a!==0]],[[e,b,b!==0]]]));
+  }
+}
+function chord(){
+  const i=2+R(9),m=R(2),clef=pick(['treble','bass']),t=L.indexOf(kn(i,m)[0]);
+  const deg=pick([1,2,4,5]),inv=R(3);let root=t+deg-1;
+  const base=clef==='treble'?28:14;root=root%7+base;
+  const notes=[0,2,4].map((x,j)=>{const d=root+x+(j<inv?7:0),lead=m&&deg===5&&j===1,k=keyAcc(i,L[d%7]);return [d,k+(lead?1:0),lead]}).sort((p,q)=>p[0]-q[0]);
+  const R4={1:'I',2:'II',4:'IV',5:'V'},right=R4[deg]+'abc'[inv];
+  return Q(`Key: ${kn(i,m)}. Name this chord.`,right,Object.values(R4).flatMap(x=>[...'abc'].map(y=>x+y)),`Root is ${L[root%7]}. a = root in the bass, b = 3rd, c = 5th.`,staff(clef,[notes],MAJ[i]));
+}
+const T=[['adagio','slow'],['allegretto','fairly quick'],['grave','very slow, solemn'],['cantabile','in a singing style'],['dolce','sweet'],['mesto','sad'],['giocoso','playful, merry'],['sostenuto','sustained'],['morendo','dying away'],['meno mosso','less movement'],['sehr','very'],['langsam','slow'],['lebhaft','lively'],['vite','quick'],['retenu','held back'],['cédez','yield, relax the speed'],['en dehors','prominent'],['attacca','go straight on']];
+const I=[['oboe','double reed'],['clarinet','single reed'],['bassoon','double reed'],['flute','no reed'],['French horn','brass'],['timpani','tuned percussion'],['snare drum','untuned percussion'],['viola','strings']];
+function term(){
+  if(R(4)){const [w,x]=pick(T);return Q(`What does “${w}” mean?`,x,T.map(p=>p[1]),`${w} = ${x}.`)}
+  const [w,x]=pick(I);return Q(`Which describes the ${w}?`,x,I.map(p=>p[1]),`${w}: ${x}.`);
+}
+function transpose(){
+  const [inst,n,sm,txt]=pick([['B♭ instrument (clarinet, trumpet)',1,2,'down a major 2nd'],['A clarinet',2,3,'down a minor 3rd'],['French horn in F',4,7,'down a perfect 5th']]);
+  const d=30+R(8),a=0,e=d-n,b=semi(d,a)-sm-semi(e,0);
+  return Q(`Written for ${inst}: which note sounds? (${txt})`,name(e,b),[name(e,b?0:1),name(e,b?b*-1:-1),name(e+1,b),name(e-1,b)],`Count ${n+1} letter names down, then adjust to ${sm} semitones.`,staff('treble',[[[d,a,false]]]));
+}
+const DEG=['tonic','supertonic','mediant','subdominant','dominant','submediant','leading note'];
+function degree(){const i=1+R(11),m=R(2),k=R(7),t=L.indexOf(kn(i,m)[0]),d=(t+k)%7;
+  const a=keyAcc(i,L[d])+(m&&k===6?1:0);return Q(`In ${kn(i,m)}${m?' (harmonic)':''}, what is the technical name of ${name(d,a)}?`,DEG[k],DEG,`It is degree ${k+1}.`)}
+function cadence(){return Q('Which cadence is V then VI?','interrupted',['perfect','plagal','imperfect'],'V then VI = interrupted cadence.')}
+function ornament(){
+  const d=31+R(5),kind=pick(['trill','upper turn','upper mordent','lower mordent']);
+  const seq={trill:[0,1,0,1,0,1,0,1],'upper turn':[1,0,-1,0],'upper mordent':[0,1,0],'lower mordent':[0,-1,0]}[kind];
+  const el=document.createElement('div'),F=Vex.Flow,r=new F.Renderer(el,F.Renderer.Backends.SVG);r.resize(310,150);
+  const c=r.getContext(),s=new F.Stave(5,25,295).addClef('treble').setContext(c);s.draw();
+  const small=seq.map(x=>new F.StaveNote({keys:[vk(d+x,0)],duration:'32',stem_direction:1}));
+  const all=[...small,new F.StaveNote({keys:[vk(d,0)],duration:'q',stem_direction:1})],beam=new F.Beam(small);
+  const v=new F.Voice({num_beats:2,beat_value:4}).setStrict(false).addTickables(all);
+  new F.Formatter().joinVoices([v]).format([v],220);v.draw(c,s);beam.setContext(c).draw();
+  return Q('Name the written-out ornament (the beamed notes).',kind,['trill','upper turn','upper mordent','lower mordent','acciaccatura','appoggiatura'],'Trill: rapid alternation. Turn: above, main, below, main. Mordent: main, neighbour, main.',el);
+}
+function scale(){
+  const i=1+R(11),form=pick(['harmonic','melodic']),clef=pick(CL),t=inClef(clef,L.indexOf(kn(i,1)[0])),gap=pick([2,5,6]);
+  const note=k=>{const d=t+k;return [d,keyAcc(i,L[d%7])+((k===6||(k===5&&form==='melodic'))?1:0)]};
+  const g=[0,1,2,3,4,5,6].filter(k=>k!==gap).map(k=>{const [d,a]=note(k);return [[d,a,a!==0]]});
+  const [d,a]=note(gap);
+  return Q(`${kn(i,1)}, ${form} form, ascending. Which note is missing (number ${gap+1})?`,name(d,a),[-1,0,1,2].map(x=>name(d,x)),'Harmonic raises the 7th. Melodic raises the 6th and 7th going up.',staff(clef,g));
+}
+function cad(){
+  const i=3+R(7),t=L.indexOf(MAJ[i][0]),[n,a,b]=pick([['perfect',5,1],['plagal',4,1],['imperfect',pick([1,2,4]),5]]);
+  const ch=deg=>{const root=28+(t+deg-1)%7;return [0,2,4].map(x=>[root+x,keyAcc(i,L[(root+x)%7]),false])};
+  return Q(`Key: ${MAJ[i]} major. Name this cadence.`,n,['perfect','plagal','imperfect'],'Perfect V–I, plagal IV–I, imperfect ends on V.',staff('treble',[ch(a),ch(b)],MAJ[i]));
+}
+function enh(){const [n,e]=pick([['E','F♭'],['F','E♯'],['B','C♭'],['C','B♯'],['F♯','G♭'],['C♯','D♭'],['D','C double sharp'],['G','F double sharp'],['A','B double flat']]);
+  return Q(`Which note is the enharmonic equivalent of ${n}?`,e,['F♭','E♯','C♭','B♯','G♭','D♭','C double sharp','F double sharp','B double flat'],`${n} and ${e} sound the same on a piano.`)}
+function fact(){const [t,v,w]=pick([['The flute usually plays higher than the bassoon','True'],['The trumpet is a woodwind instrument','False','It is brass.'],['Cymbals produce sounds of definite pitch','False'],['The horn uses a double reed','False','It is brass, with no reed.'],['A mezzo-soprano has a lower range than a soprano','True'],['The viola usually reads the alto clef','True'],['The oboe uses a double reed','True'],['Timpani can be tuned','True'],['The bassoon is a transposing instrument','False'],['The cor anglais is a transposing instrument','True'],['An alto voice has a higher range than a soprano','False'],['The triangle has definite pitch','False'],['Tubular bells have definite pitch','True'],['The flute uses a single reed','False','It has no reed.'],['The bassoon sometimes uses the tenor clef','True'],['A baritone is the lowest voice','False','Bass is lower.'],['“Una corda” means press the right pedal','False','It is the left pedal.'],['“Mano destra” means right hand','True'],['A violin can be played “sul G”','True'],['A trumpet can be played “una corda”','False','That is a piano instruction.']]);
+  return Q(`True or false: ${t}.`,v,['True','False'],w||'')}
+const TR=[['A clarinet part → concert pitch (down a minor 3rd)',-2,-3,3],['B♭ part → concert pitch (down a major 2nd)',-1,-2,-2],['Horn in F part → concert pitch (down a perfect 5th)',-4,-7,-1],['Concert pitch → A clarinet part (up a minor 3rd)',2,3,-3],['Concert pitch → B♭ part (up a major 2nd)',1,2,2],['Concert pitch → Horn in F part (up a perfect 5th)',4,7,1],['Up one octave',7,12,0],['Down one octave',-7,-12,0]];
+function trans(_,n){
+  for(;;){
+    const [label,steps,sm,fifth]=pick(n===0?TR.slice(0,3):n===1?TR.slice(3,6):TR),i=R(13),j=i+fifth;if(j<0||j>12)continue;
+    const from=fifth?'treble':pick(CL),to=fifth?'treble':pick(CL.filter(c=>c!==from));
+    const t=L.indexOf(MAJ[i][0]),base=LOW[from]+((t-LOW[from])%7+7)%7;
+    const src=Array.from({length:4},()=>{const d=base+R(7)-2;return [d,keyAcc(i,L[d%7])]});
+    const k=R(4);if(src[k][1]<1&&R(2))src[k][1]++;
+    const ans=src.map(([d,a])=>[d+steps,semi(d,a)+sm-semi(d+steps,0)]);
+    if(ans.some(([d,a])=>Math.abs(a)>2||d<LOW[to]-3||d>LOW[to]+11))continue;
+    return {label:fifth?label:`${label}: ${from} to ${to} clef`,from,to,i,j,src,ans};
+  }
+}
+function renderT(q,n){
+  const d=document.createElement('div');d.className='q';d.innerHTML=`<p><b>${n+1}.</b> ${q.label}</p>`;
+  const show=(clef,i,notes)=>staff(clef,notes.map(([x,a])=>[[x,a,a!==keyAcc(i,L[x%7])]]),MAJ[i]);
+  d.append(show(q.from,q.i,q.src));
+  const sel=document.createElement('select');sel.innerHTML=MAJ.map((_,k)=>`<option value="${k}">${k===6?'No sharps or flats':Math.abs(k-6)+(k>6?' sharp':' flat')+(Math.abs(k-6)>1?'s':'')}</option>`).join('');sel.value=6;
+  const mine=q.src.map(()=>[LOW[q.to]+4,0]),box=document.createElement('div'),pad=document.createElement('div');
+  const draw=()=>{box.textContent='';box.append(show(q.to,+sel.value,mine))};
+  sel.onchange=()=>{mine.forEach(m=>m[1]=keyAcc(+sel.value,L[m[0]%7]));draw()};
+  mine.forEach((m,x)=>{const row=document.createElement('div');row.className='opts';row.append(`Note ${x+1}`);
+    [['▲',1,0],['▼',-1,0],['♯ +',0,1],['♭ −',0,-1]].forEach(([txt,ds,da])=>{const b=document.createElement('button');b.className='sec';b.textContent=txt;
+      b.onclick=()=>{if(ds){m[0]=Math.max(LOW[q.to]-4,Math.min(LOW[q.to]+12,m[0]+ds));m[1]=keyAcc(+sel.value,L[m[0]%7])}m[1]=Math.max(-2,Math.min(2,m[1]+da));draw()};row.append(b)});
+    pad.append(row)});
+  const f=document.createElement('div');f.className='fb';
+  const check=()=>{const bad=mine.map((m,x)=>m[0]===q.ans[x][0]&&m[1]===q.ans[x][1]?0:x+1).filter(x=>x),ks=+sel.value===q.j,ok=!bad.length&&ks;
+    const sig=k=>{const c=k-6;return c?`${Math.abs(c)} ${c>0?'sharp':'flat'}${Math.abs(c)>1?'s':''} (${[...(c>0?'FCGDAEB':'BEADGCF').slice(0,Math.abs(c))].map(x=>x+(c>0?'♯':'♭')).join(' ')})`:'no sharps or flats'},m=q.j-q.i;
+    const how=`<br><b>Key signature ${ks?'correct':'needs changing'}.</b> Original: ${sig(q.i)}. ${m?`This transposition moves ${Math.abs(m)} step${Math.abs(m)>1?'s':''} in the ${m>0?'sharp':'flat'} direction (adding a ${m>0?'sharp removes a flat':'flat removes a sharp'}).`:'An octave move keeps the same key signature.'} Needed: ${sig(q.j)}.${ks?'':' You chose: '+sig(+sel.value)+'.'}`;
+    f.innerHTML=(ok?'All correct.':`Check: ${ks?'':'key signature; '}${bad.length?'note '+bad.join(', '):''}. Answer: ${q.ans.map(m=>name(...m)).join(', ')}.`)+how;f.classList.add('show');if(!ok&&!wrong.includes(q))wrong.push(q);return ok?1:0};
+  const c=document.createElement('button');c.textContent='Check this one';c.onclick=check;
+  d.append('Your key signature: ',sel,box,pad,c,f);$('op').append(d);draw();return check;
+}
+const inClef=(c,letter)=>LOW[c]+((letter-LOW[c])%7+7)%7;
+function degreeTF(){
+  const i=1+R(11),m=R(2),k=R(7),t=L.indexOf(kn(i,m)[0]),clef=pick(CL),d=inClef(clef,(t+k)%7),a=keyAcc(i,L[d%7])+(m&&k===6?1:0),claim=R(2)?k:(k+1+R(6))%7;
+  return Q(`True or false: this is the ${DEG[claim]} in ${kn(i,m)}.`,claim===k?'True':'False',['True','False'],`It is the ${DEG[k]}.`,staff(clef,[[[d,a,a!==0]]]));
+}
+function chromatic(){
+  for(;;){
+    const clef=pick(CL),t=inClef(clef,pick([0,1,2,3,4])),st=[0,1,1,2,2,3,3,4,5,5,6,6,7],ok=R(2);
+    const ns=st.map((x,k)=>[t+x,semi(t,0)+k-semi(t+x,0)]);
+    if(!ok){const c=x=>ns.filter(n=>n[0]===x).length,ks=[];ns.forEach((n,k)=>{if(k&&k<12)[-1,1].forEach(o=>{const d=n[0]+o,a=semi(...n)-semi(d,0);if(c(d)===2&&Math.abs(a)<2&&d>t&&d<t+7)ks.push([k,d,a])})});if(!ks.length)continue;const [k,d,a]=pick(ks);ns[k]=[d,a]}
+    if(ns.some(n=>Math.abs(n[1])>2))continue;
+    const el=document.createElement('div');el.style.overflowX='auto';
+    const F=Vex.Flow,r=new F.Renderer(el,F.Renderer.Backends.SVG);r.resize(620,150);const c=r.getContext(),sv=new F.Stave(5,25,605).addClef(clef);sv.setContext(c).draw();
+    const notes=ns.map(([d,a],k)=>{const n=new F.StaveNote({clef,keys:[vk(d,a)],duration:'w'});if(a!==0||ns.slice(0,k).some(m=>m[0]===d&&m[1]!==0))n.addModifier(new F.Accidental(AC[a]||'n'),0);return n});
+    const v=new F.Voice({num_beats:52,beat_value:4}).setStrict(false).addTickables(notes);new F.Formatter().joinVoices([v]).format([v],540);v.draw(c,sv);
+    return Q(`True or false: this is a correctly written chromatic scale beginning on ${name(t,0)} (scroll to see it all).`,ok?'True':'False',['True','False'],ok?'No letter is used more than twice and none is missed.':'One letter name is used three times.',el);
+  }
+}
+function line(clef,ns){
+  const el=document.createElement('div');el.style.overflowX='auto';
+  const F=Vex.Flow,r=new F.Renderer(el,F.Renderer.Backends.SVG);r.resize(420,160);const c=r.getContext(),sv=new F.Stave(5,30,405);if(clef)sv.addClef(clef);sv.setContext(c).draw();
+  const seen=new Set(),notes=ns.map(([d,a])=>{const n=new F.StaveNote({clef:clef||'treble',keys:[vk(d,a)],duration:'q'});if(a&&!seen.has(d)){seen.add(d);n.addModifier(new F.Accidental(AC[a]),0)}return n});
+  const v=new F.Voice({num_beats:notes.length,beat_value:4}).setStrict(false).addTickables(notes);new F.Formatter().joinVoices([v]).format([v],330);v.draw(c,sv);return el;
+}
+function melody(){
+  const i=1+R(11),m=R(2),clef=pick(CL),t=inClef(clef,L.indexOf(kn(i,m)[0]))-(R(2)&&clef!=='treble'?0:0);
+  const shape=pick([[0,1,2,3,4,5,6,7],[4,5,6,7,4,2,3,1,0],[7,6,4,5,3,1,2,0],[0,4,2,5,3,1,-1,0]]);
+  const ns=shape.map(k=>{const d=t+k;return [d,keyAcc(i,L[d%7])+(m&&(k+7)%7===6?1:0)]});
+  return Q('Which key is this melody in?',kn(i,m),[kn(i,1-m),kn(i-1,m),kn(i+1,m),kn(i-1,1-m),kn(i+1,1-m)],m?'A minor key: look for the raised 7th, which is not in the key signature.':'Collect the accidentals, find the key signature, then check the last note.',line(clef,ns));
+}
+function whichClef(){
+  const MINOR=['2,1,2,2,1,3,1','2,1,2,2,2,2,1','2,1,2,2,1,2,2'];
+  for(;;){
+    const i=1+R(11),clef=pick(CL),t=inClef(clef,L.indexOf(kn(i,1)[0])),form=R(2),down=R(2);
+    const ns=[0,1,2,3,4,5,6,7].map(k=>[t+k,keyAcc(i,L[(t+k)%7])+(k===6||(form&&k===5)?1:0)]);
+    if(ns.some(n=>Math.abs(n[1])>1))continue;
+    const fits=c=>{const p=ns.map(([d,a])=>semi(d-LOW[clef]+LOW[c],a));return MINOR.includes(p.slice(1).map((x,k)=>x-p[k]).join())};
+    if(CL.filter(fits).length!==1)continue;
+    const shown=ns.map(([d,a])=>[d-LOW[clef]+LOW.treble,a]);if(down)shown.reverse();
+    return Q(`Which clef makes this a minor scale (${down?'descending':'ascending'})?`,clef,CL,`It is then ${kn(i,1)}.`,line(null,shown));
+  }
+}
+const tbl=rows=>'<table>'+rows.map(r=>'<tr>'+r.split('|').map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</table>';
+const SIGS=()=>tbl(['Key signature|Major|Minor',...MAJ.map((k,i)=>`${i===6?'none':Math.abs(i-6)+(i>6?' ♯':' ♭')}|${k}|${MIN[i]}`)])+'<p>Sharp order: F C G D A E B. Flats: the reverse.</p>';
+const SEMI=tbl(['Interval|Semitones','minor / major 2nd|1 / 2','minor / major 3rd|3 / 4','perfect 4th|5','augmented 4th / diminished 5th|6','perfect 5th|7','minor / major 6th|8 / 9','minor / major 7th|10 / 11','octave|12'])+'<p>Compound: take away 7 from the number (9th = compound 2nd). Diminished is a semitone smaller than minor or perfect; augmented a semitone bigger than major or perfect.</p>';
+const TRH=tbl(['Written part for|Sounds|Key signature, written → concert','A clarinet|minor 3rd lower|add 3 sharps','B♭ clarinet or trumpet|major 2nd lower|add 2 flats','Horn in F, cor anglais|perfect 5th lower|add 1 flat'])+'<p>Concert → written: go up, and do the opposite to the key signature. “Adding” a flat removes a sharp. Octave moves keep the same key.</p>';
+const CHH=tbl(['Chord|Degrees','I|1 3 5','II|2 4 6','IV|4 6 1','V|5 7 2'])+'<p>a = root in the bass, b = 3rd, c = 5th. Perfect cadence V–I, plagal IV–I, imperfect ends on V.</p>';
+const ORN=tbl(['Ornament|Shape','Trill|main and upper note, alternating quickly','Upper turn|above, main, below, main','Upper mordent|main, above, main','Lower mordent|main, below, main','Acciaccatura|very short crushed note','Appoggiatura|leaning note that takes time from the main note']);
+const RG=[['violin','G3','A6',25,47,'treble'],['viola','C3','E5',21,37,'alto'],['cello','C2','A4',14,33,'bass, tenor, treble'],['double bass','E1','G3',9,25,'bass (sounds an octave lower than written)'],['flute','C4','C7',28,49,'treble'],['oboe','B♭3','F6',27,45,'treble'],['bassoon','B♭1','C5',13,35,'bass, tenor'],['trumpet','E3','B♭5',23,41,'treble'],['horn','B1','F5',13,38,'treble, bass'],['trombone','E2','B♭4',16,34,'bass, tenor']];
+function ranges(){
+  for(;;){
+    const [who,clef,lo,hi]=pick([['violin','treble',34,43],['flute','treble',38,46],['oboe','treble',31,40],['viola','alto',21,29],['cello','bass',14,22],['bassoon','bass',13,21],['trombone','tenor',24,32]]);
+    const ns=Array.from({length:4},()=>[lo+R(hi-lo+1),0]);
+    const no=RG.filter(x=>x[0]!==who&&ns.some(n=>n[0]<x[3]||n[0]>x[4])).map(x=>x[0]);
+    if(no.length<3)continue;
+    return Q('Which instrument is best suited to play this phrase at the same pitch?',who,no,`Check the lowest and highest notes against each range. See the help table.`,line(clef,ns));
+  }
+}
+const HELP={'Instrument ranges':tbl(['Instrument|Approximate sounding range (C4 = middle C)|Usual clefs',...RG.map(x=>`${x[0]}|${x[1]} to ${x[2]}|${x[5]}`)]),Rhythm:tbl(['Time|Beat','2/4, 3/4, 4/4|crotchet','2/2, 3/2|minim','6/8, 9/8, 12/8|dotted crotchet','6/16, 9/16, 12/16|dotted quaver','5/8, 7/8|irregular'])+'<p>Duplet: 2 in the time of 3. Triplet: 3 in the time of 2.</p>',
+  Pitch:'<p>Middle C: treble, one ledger line below; alto, middle line; tenor, 4th line up; bass, one ledger line above.</p>',Transposition:TRH,'Keys & scales':SIGS,'Melody keys':SIGS,'Choose the clef':'<p>Harmonic minor semitones: 2 1 2 2 1 3 1. Melodic minor going up: 2 1 2 2 2 2 1. Try each clef and name the first note.</p>',
+  Intervals:SEMI,Chords:CHH,'Instruments & terms':tbl(['Family|Examples','Single reed|clarinet','Double reed|oboe, cor anglais, bassoon','Brass|horn, trumpet, trombone, tuba','Tuned percussion|timpani, xylophone, tubular bells','Voices, high to low|soprano, mezzo, alto, tenor, baritone, bass']),Ornaments:ORN,'Music in context':'<p>Check in order: key signature and last note, time signature, tempo and terms, dynamics, articulation, then the clef of each part.</p>'};
+const helpBox=k=>{const h=HELP[k];return `<details class="help"><summary>Help table</summary>${typeof h==='function'?h():h}</details>`};
+document.querySelector('main').insertAdjacentHTML('afterbegin',helpBox('Rhythm'));
+function context(){
+  const i=4+R(5),t=L.indexOf(MAJ[i][0])+28,steps=[0,pick([2,4]),3,1,pick([5,6]),4,0];
+  const notes=steps.map(x=>[t+x,keyAcc(i,L[(t+x)%7]),false]),art=()=>staff('treble',notes.map(n=>[n]),MAJ[i]);
+  const hi=Math.max(...steps),p=pick(T);
+  return [Q('This melody starts and ends on the tonic. What is its key?',kn(i,0),[kn(i,1),kn(i-1,0),kn(i+1,0),kn(i-2,0)],'Check the key signature and last note.',art()),
+    Q('Name the highest note.',name(t+hi,notes[steps.indexOf(hi)][1]),[...L].map((_,k)=>name(k,keyAcc(i,L[k]))),'Remember to apply the key signature.'),
+    Q('Interval between the first two notes?',`major ${ord(steps[1]+1)}`.replace('major 5th','perfect 5th'),['major 2nd','minor 3rd','perfect 4th','major 3rd','perfect 5th','major 6th'],'Count both notes.'),
+    Q(`The performer is asked to play “${p[0]}”. This means:`,p[1],T.map(x=>x[1]),`${p[0]} = ${p[1]}.`)];
+}
+const S={Rhythm:null,Pitch:[()=>pick([pitch,pitch,transpose,enh])(),'Say the clef first, then count lines and spaces.'],'Keys & scales':[()=>pick([keys,scale,scale,degree,degreeTF,chromatic])(),'Sharps: F C G D A E. Flats: the reverse.'],Intervals:[interval,'Number first (count both notes), quality second. 9th = compound 2nd, 11th = compound 4th.'],Chords:[()=>R(3)?chord():cad(),'Find the root by stacking the notes in 3rds, then check the bass note.'],'Instruments & terms':[()=>R(3)?term():fact(),''],Ornaments:[ornament,'Count and follow the shape of the small notes.'],'Full terms trainer':null,'Melody keys':[melody,''],'Instrument ranges':[ranges,'Think about where each instrument sits comfortably.'],'Choose the clef':[whichClef,''],Transposition:[trans,'Set the key signature first, then move each note. Use ♯ and ♭ to change a note’s accidental.'],Stretch:[cadence,'Extra challenge.'],'Music in context':[context,'']};
+const $=id=>document.getElementById(id),main=document.querySelector('main');let cur,qs=[];
+let wrong=[];
+function make(again){
+  wrong=[];$('op').textContent='';$('oscore').textContent='';$('tip').textContent=S[cur][1];$('tip').insertAdjacentHTML('afterend','');document.querySelectorAll('#other .help').forEach(x=>x.remove());$('op').insertAdjacentHTML('beforebegin',helpBox(cur));
+  if(!window.Vex){$('op').textContent='The notation library didn’t load. Connect to the internet and reload.';return}
+  const list=again||(cur==='Music in context'?context():Array.from({length:cur==='Transposition'?3:6},S[cur][0]));
+  if($('mode').value==='tf'&&!again)list.forEach((q,i)=>{if(!q.opts||q.opts.includes('True'))return;
+    const claim=R(2)?q.right:pick(q.opts.filter(x=>x!==q.right));
+    list[i]={text:`${q.text}<br>True or false: the answer is <b>${claim}</b>.`,right:claim===q.right?'True':'False',opts:['True','False'],why:`It is ${q.right}. ${q.why}`,art:q.art}});
+  qs=list.map((q,n)=>{
+    if(q.src)return renderT(q,n);
+    const d=document.createElement('div');d.className='q';d.innerHTML=`<p><b>${n+1}.</b> ${q.text}</p>`;if(q.art)d.append(q.art);
+    const o=document.createElement('div');o.className='opts';d.append(o);
+    q.opts.forEach(x=>{const l=document.createElement('label');l.className='opt';l.innerHTML=`<input type="radio" name="o${n}"> ${x}`;l.dataset.v=x;o.append(l)});
+    const f=document.createElement('div');f.className='fb';f.textContent=`Answer: ${q.right}. ${q.why}`;d.append(f);$('op').append(d);
+    const check=()=>{let ok=0;o.childNodes.forEach(l=>{const c=l.firstChild.checked,y=l.dataset.v===q.right;l.classList.toggle('right',y);l.classList.toggle('wrong',c&&!y);if(c&&y)ok=1});f.classList.add('show');if(!ok)wrong.push(q);return ok};
+    o.onchange=()=>{if($('mode').value!=='test'){check();o.querySelectorAll('input').forEach(x=>x.disabled=true)}};
+    return check;
+  });
+}
+delete S.Stretch;
+const G={'1 Rhythm':['Rhythm'],'2 Pitch':['Pitch','Transposition'],'3 Keys & scales':['Keys & scales','Melody keys','Choose the clef'],'4 Intervals':['Intervals'],'5 Chords':['Chords'],'6 Terms, signs & instruments':['Instruments & terms','Full terms trainer','Ornaments'],'7 Music in context':['Music in context','Instrument ranges']};
+const sub=document.createElement('nav');sub.id='sub';$('tabs').after(sub);
+const mark=(nav,on)=>[...nav.children].forEach(x=>x.className=x===on?'':'sec');
+function add(nav,text,fn){const b=document.createElement('button');b.textContent=text;b.className='sec';b.onclick=()=>{mark(nav,b);fn()};nav.append(b);return b}
+function open_(k){cur=k;main.hidden=k!=='Rhythm';$('other').hidden=!S[k];$('terms').hidden=k!=='Full terms trainer';if(S[k])make()}
+Object.entries(G).forEach(([g,list])=>add($('tabs'),g,()=>{sub.textContent='';sub.hidden=list.length<2;list.map(k=>add(sub,k,()=>open_(k)))[0].className='';open_(list[0])}));
+$('tabs').firstChild.className='';sub.hidden=true;
+$('onew').onclick=()=>make();$('mode').onchange=()=>make();$('redo').onclick=()=>{if(wrong.length)make(wrong.map(q=>({...q,art:q.art})));else $('oscore').textContent='No mistakes marked yet'};
+$('ochk').onclick=()=>wrong=[],$('oscore').textContent=`Score: ${qs.reduce((a,f)=>a+f(),0)} / ${qs.length}`;
+})();
+</script>
+</body>
+</html>
